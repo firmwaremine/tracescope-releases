@@ -60,3 +60,15 @@ Every host-to-target and target-to-host packet uses the same framed binary layou
 | **V5** | `CmdRepKernel` (`0x11`, `Tasks/s=660`, `Ticks/s=1000`) | `F8 8F 11 04 94 02 E8 03 96 FF` |
 
 > Checksum formula check for **V2**: `(0x15 + 0x04 + 0x65 + 0x53 + 0xF1 + 0x00) & 0xFF = 0x1C2 & 0xFF = 0xC2`.
+
+---
+
+## 4. `PROBE_TRACE` Build Identity (`SYSDESC`) Provenance Convention (`TS09`)
+
+When using `PROBE_TRACE` (`PROBE_vTraceInit`), set `ps8BuildId` and `ps8BoardName` in `PROBE_strTraceConfigType`. `PROBE_TRACE` automatically emits:
+
+```text
+V=PROBE_TRACE-1.1.0,B=<build_id>,M=<board_name>
+```
+
+> **Encoding constraint:** `TraceScope` splits `SYSDESC` key/value pairs on `,` (comma). `N=`, `D=`, `O=`, `B=`, `M=`, and `V=` values **must not contain commas** (use `-`, `_`, or `.` instead).
