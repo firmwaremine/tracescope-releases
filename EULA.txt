@@ -1,0 +1,54 @@
+FIRMWAREMINE TRACESCOPE — END USER LICENSE AGREEMENT (EULA)
+Version 1.1 — Effective December 2026
+Copyright (c) 2026 FirmwareMine. All rights reserved.
+
+IMPORTANT: READ THIS AGREEMENT CAREFULLY BEFORE INSTALLING OR USING TRACESCOPE.
+BY INSTALLING, COPYING, OR USING THE SOFTWARE, YOU AGREE TO BE BOUND BY THESE TERMS.
+
+1. LICENSE GRANT
+FirmwareMine grants you a non-exclusive, non-transferable, revocable license to
+install and use the TraceScope binary software ("Software") on supported host
+operating systems (Windows x64 Desktop/CLI and Linux x64 CLI) for embedded
+firmware analysis, debugging, and verification in accordance with your tier:
+- Community / Public Preview Tier: Free for individual evaluation, local desktop
+  analysis, and non-commercial or pilot evaluation as documented by FirmwareMine.
+- Commercial / Team / Enterprise Tiers: Governed by your applicable FirmwareMine
+  order form or commercial subscription terms.
+
+2. RESTRICTIONS
+The Software is licensed, not sold. You may not:
+(a) Reverse engineer, decompile, disassemble, or attempt to derive the source
+    code of the Software, except to the extent expressly permitted by applicable
+    law despite this limitation;
+(b) Redistribute, sublicense, rent, lease, or host the Software as a standalone
+    service without prior written permission from FirmwareMine;
+(c) Remove or alter any copyright, trademark, or third-party notice included
+    with the Software.
+
+3. THIRD-PARTY COMPONENTS & VENDOR DRIVERS
+The Software includes third-party open-source components listed in the bundled
+THIRD-PARTY-NOTICES.txt file, each governed by its respective license. Optional
+hardware probe drivers (such as SEGGER J-Link, ST-Link, or OpenOCD) are NOT
+bundled with the Software and remain subject to their respective vendor terms.
+
+4. PRIVACY & TELEMETRY
+TraceScope operates locally on your machine. Trace recordings, ELF symbols, and
+firmware artifacts are not uploaded to FirmwareMine servers unless you explicitly
+opt in to a cloud or sharing feature.
+
+5. SAFETY-CRITICAL & DISCLAIMER OF WARRANTY
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO WARRANTIES OF MERCHANTABILITY, FITNESS
+FOR A PARTICULAR PURPOSE, AND NON-INFRINGEMENT. TraceScope is an engineering
+analysis tool; you remain solely responsible for qualifying, testing, and
+certifying your target firmware and hardware, including in medical, automotive,
+aerospace, or other safety-critical systems.
+
+6. LIMITATION OF LIABILITY
+TO THE MAXIMUM EXTENT PERMITTED BY LAW, FIRMWAREMINE SHALL NOT BE LIABLE FOR ANY
+INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, OR PUNITIVE DAMAGES, OR ANY LOSS
+OF DATA, PROFITS, OR HARDWARE ARISING OUT OF OR RELATED TO USE OF THE SOFTWARE.
+
+7. CONTACT
+For commercial licensing, support, or legal inquiries, contact FirmwareMine at
+contact@firmwaremine.com or https://firmwaremine.com.
