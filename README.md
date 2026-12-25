@@ -37,7 +37,7 @@ FirmwareMine uses a clear **two-part licence model**:
 | **Community / Evaluation** | **Free** *(no login required)* | Full Windows Desktop Studio, local CLI & `--mcp`, Field/HIL Probe lab mode, offline reports. |
 | **Pro / Individual** | **$29 / month** | Priority support, commercial desktop & local AI workflows, FirmwareMine Canvas Pro bundle discount. |
 | **Team CI Gate** | **$49 / seat / month** | Commercial CI/CD regression gating (`--report-dir`, `--diff`, `--trend`, `--strict-provenance`, GitHub Action), team onboarding & priority support. |
-| **Commercial `PROBE_TRACE` Firmware Licence** | **From $2,500 / product** *(one-time or site licence)* | Commercial non-GPLv3 right to ship clean-room MISRA-C:2012 `PROBE_TRACE` in proprietary/regulated firmware (zero SEGGER code). Protocol & conformance spec: [FIELD-PROBE-PROTOCOL.md](FIELD-PROBE-PROTOCOL.md). |
+| **Commercial `PROBE_TRACE` Firmware Licence** | **From $2,500 / product** *(one-time or site licence)* | Commercial non-GPLv3 right to ship clean-room MISRA-C:2012 `PROBE_TRACE` in proprietary/regulated firmware (zero SEGGER code). Protocol & conformance spec: [FIELD-PROBE-PROTOCOL.md](FIELD-PROBE-PROTOCOL.md). Protocol & conformance spec: [FIELD-PROBE-PROTOCOL.md](FIELD-PROBE-PROTOCOL.md). |
 
 To request a Team CI pilot, commercial order form, or `PROBE_TRACE` firmware licence, contact **`contact@firmwaremine.com`** · https://firmwaremine.com.
 
