@@ -1,8 +1,18 @@
 # TraceScope by FirmwareMine — Official Binary Releases
 
-**TraceScope** is a vendor-neutral embedded execution studio uniting real-time RTOS trace analysis, Critical-Path Blame CI regression gating, live FirmwareMine Field/HIL Probe debugging, and local MCP AI debugging in one installable desktop & CLI tool.
+**TraceScope** is a vendor-neutral **CI timing regression gate**, real-time RTOS trace studio, live FirmwareMine Field/HIL Probe engine, and local `--mcp` AI debugging bridge.
 
-> This repository hosts **official binary releases, documentation, and public bug reports** for TraceScope. Source code is maintained privately by FirmwareMine.
+> This repository hosts **official binary releases, quick-start demos, pricing, and public bug reports** for TraceScope. Source code is maintained privately by FirmwareMine.
+
+---
+
+## Try It in 60 Seconds (No Hardware Required)
+
+1. Download **`TraceScope-1.1.0-samples.zip`** and your platform binary from **[Releases](https://github.com/firmwaremine/tracescope-releases/releases/tag/v1.1.0)**.
+2. Follow the **[3 Flagship "Bug → Fix → Proof" Demos](FLAGSHIP-DEMOS.md)**:
+   - **Demo 1:** 4-in-1 RTOS Bug (`before-buggy.SVDat` → `after-fixed.SVDat`: 2 deadlocks → 0, 30.74 ms priority inversion → 0, low-stack task → 0).
+   - **Demo 2:** Live Field HardFault diagnosis (`DecodeFault` → `file.c:line`) & headless `--probe-test` HIL runner.
+   - **Demo 3:** Dual-core `ESP32-S3` profiling & clean `exit 0` vs `exit 2` CI regression gate.
 
 ---
 
@@ -10,42 +20,46 @@
 
 | Host OS | Artifact | Capabilities |
 |---|---|---|
-| **Windows 10/11 (x64)** | `TraceScope-1.1.0-win-x64-Setup.msi` or `TraceScope-1.1.0-win-x64-portable.zip` | Full Desktop Studio + live USB probe capture (J-Link, ST-Link, CMSIS-DAP, TI ICDI, OpenOCD/GDB, UART, Field Probe) + CLI & `--mcp` |
-| **Linux (x64)** | `TraceScope-1.1.0-linux-x64-cli.tar.gz` | Headless CLI/CI offline trace analysis, diff, trend, policy gating, and `--mcp` *(Desktop GUI & USB capture planned for a future release)* |
-| **macOS** | Not yet supported in v1.1 | Planned for evaluation in a future release |
+| **Windows 10/11 (x64)** | `TraceScope-1.1.0-win-x64-Setup.msi` or `portable.zip` | Full Desktop Studio + live USB probe capture (J-Link, ST-Link, CMSIS-DAP, TI ICDI, OpenOCD/GDB, UART, Field Probe) + CLI & `--mcp` |
+| **Linux (x64)** | `TraceScope-1.1.0-linux-x64-cli.tar.gz` | Headless CLI/CI offline trace analysis, diff, trend, policy gating, `--strict-provenance`, and `--mcp` *(Linux GUI & USB capture planned)* |
+| **macOS** | Out of scope for v1.1 | Planned for evaluation in a future release |
 
 ---
 
-## What Real Embedded Problems TraceScope Solves
+## Licensing & Commercial Pricing
 
-1. **Random deadline misses & priority inversions** — Critical-Path Blame decomposes delays by contributor (mutex holder, preempting task, ISR storm) and jumps straight to the exact event.
-2. **Silent CI latency regressions** — Run `TraceScope --diff-baseline` / `--report-dir` in CI to fail builds (`exit 2`) and emit HTML, PDF, JSON, and Markdown PR summaries.
-3. **Field crashes without halting SWD** — Connect Field/HIL Probe (`0xF8 0x8F`) over UART/TCP to inspect live tasks, heaps, event logs, and Cortex-M HardFault dumps resolved to `.elf` file & line.
-4. **AI-assisted firmware debugging** — Point Claude, Cursor, or any MCP client at `TraceScope --mcp` to query events, diagnose traces, and inspect live targets.
+FirmwareMine uses a clear **two-part licence model**:
+- **TraceScope (Host Desktop Studio, CLI & MCP):** Proprietary Binary EULA ([EULA.txt](EULA.txt)).
+- **FirmwareMine Stack / `PROBE_TRACE` (Target Firmware Library — 15.97 KB Flash, MISRA-C:2012, 100% SEGGER-free):** Dual **GPLv3 / Commercial Firmware Licence**.
+
+| Tier | Target Price *(Public Preview)* | What's Included |
+|---|---|---|
+| **Community / Evaluation** | **Free** *(no login required)* | Full Windows Desktop Studio, local CLI & `--mcp`, Field/HIL Probe lab mode, offline reports. |
+| **Pro / Individual** | **\$29 / month** | Priority support, commercial desktop & local AI workflows, FirmwareMine Canvas Pro bundle discount. |
+| **Team CI Gate** | **\$49 / seat / month** | Commercial CI/CD regression gating (`--report-dir`, `--diff`, `--trend`, `--strict-provenance`, GitHub Action), authorized Field Probe production profiles, team support. |
+| **Commercial `PROBE_TRACE` Firmware Licence** | **From \$2,500 / product** *(one-time or site licence)* | Commercial non-GPLv3 right to ship clean-room MISRA-C:2012 `PROBE_TRACE` in proprietary/regulated firmware (zero SEGGER code). |
+
+To request a Team CI pilot, commercial order form, or `PROBE_TRACE` firmware licence, contact **`contact@firmwaremine.com`** · https://firmwaremine.com.
 
 ---
 
 ## Quick Start
 
 ### Windows (Desktop + CLI)
-1. Download `TraceScope-1.1.0-win-x64-Setup.msi` (or portable ZIP) from the [Releases](https://github.com/firmwaremine/tracescope-releases/releases) page and verify its hash against `SHA256SUMS.txt`.
-2. Run the installer and launch **TraceScope** from the Start Menu.
-3. Open any `.SVDat` / `.csv` trace recording or connect a supported debug probe (**Start F5**).
+```powershell
+# Verify SHA-256 against SHA256SUMS.txt
+Get-FileHash TraceScope-1.1.0-win-x64-Setup.msi -Algorithm SHA256
+```
+Run the installer and launch **TraceScope** from the Start Menu. *(During Public Preview, click **More info → Run anyway** if SmartScreen prompts while Authenticode signing is being provisioned.)*
 
-### Linux x64 (Headless CLI / CI)
+### Linux x64 (Headless CI Gate)
 ```bash
 tar -xzf TraceScope-1.1.0-linux-x64-cli.tar.gz -C tracescope
-./tracescope/TraceScope --diagnose recording.SVDat
-./tracescope/TraceScope recording.SVDat --report-dir ./report
-./tracescope/TraceScope --mcp
+./tracescope/TraceScope --diagnose before-buggy.SVDat
+./tracescope/TraceScope baseline.csv --baseline baseline.csv --policy policy.json --report-dir ./report
 ```
 
 ### Optional Vendor Probe Drivers
-TraceScope **does not bundle** third-party probe binaries. To use live USB capture on Windows, install your probe vendor's official drivers (e.g., SEGGER J-Link Software Pack, ST-Link USB drivers, or OpenOCD).
+TraceScope **does not bundle** proprietary vendor probe drivers (SEGGER J-Link, ST-Link USB drivers, OpenOCD). Install official vendor drivers separately when using live USB capture.
 
----
-
-## Licensing & Legal
-- Licensed under the standalone FirmwareMine TraceScope End User License Agreement ([EULA.txt](EULA.txt)).
-- Third-party open-source notices are listed in [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt).
-- Contact: `contact@firmwaremine.com` · https://firmwaremine.com
+- Standalone EULA: [EULA.txt](EULA.txt) · Open-Source Notices: [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt)
