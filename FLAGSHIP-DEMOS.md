@@ -2,6 +2,8 @@
 
 Every demo below uses **real hardware captures** and **reproducible CLI / MCP commands** (no hardware required to try them — download `TraceScope-1.1.0-samples.zip` from [firmwaremine/tracescope-releases](https://github.com/firmwaremine/tracescope-releases/releases/tag/v1.1.0)).
 
+> **Output Note:** The verbatim CLI outputs below are captured from `main` (post-`v1.1.0`, featuring structured `[PRIORITY/ISSUE_CODE]` tags). The initial `v1.1.0` Public Preview binary prints `[HIGH]` / `[MEDIUM]` without the `/ISSUE_CODE` suffix — the verdict, counts, and root causes are identical.
+
 ---
 
 ## Demo 1: Catch & Prove the Fix for a 4-in-1 RTOS Bug (Deadlock + Priority Inversion + Stack Overflow + Queue Full)
@@ -13,18 +15,19 @@ Every demo below uses **real hardware captures** and **reproducible CLI / MCP co
 ```powershell
 TraceScope --diagnose before-buggy.SVDat
 ```
-**Actual Output:**
+**Verbatim Output:**
 ```text
 TRACESCOPE DIAGNOSE — FAIL
 Recording: before-buggy.SVDat | Events: 78,073 | Duration: 12.031 s | Overflows: 0
 
 Recommended Fixes:
-  [HIGH/DEADLOCK] Lock ordering (Circular wait): Enforce a strict global mutex acquisition order across participating tasks (diagLow → diagHigh → diagLow · deadlock risk until timeout or release).
-  [HIGH/PRIORITY_INVERSION] Priority inversion (diagHigh): Use a priority-inheriting mutex (xSemaphoreCreateMutex / k_mutex_init), minimize work inside the lock, or raise the lock-holding task's priority.
-  [HIGH/STACK_OVERFLOW_RISK] Stack headroom (diagLow): Only 78 free words remain out of 384. Increase task stack to at least 512 words or move large local buffers off the stack.
   [MEDIUM/QUEUE_FULL] Queue backpressure (0x200050A8): Increase queue depth, raise consumer task priority, or switch to batch/DMA transfer so producers do not drop messages.
+  [HIGH/PRIORITY_INVERSION] Priority inversion (diagHigh): Use a priority-inheriting mutex (xSemaphoreCreateMutex / k_mutex_init), minimize work inside the lock, or raise the lock-holding task's priority.
+  [HIGH/DEADLOCK] Lock ordering (Circular wait): Enforce a strict global mutex acquisition order across participating tasks (diagLow → diagHigh → diagLow · deadlock risk until timeout or release) or replace nested mutexes with a single message-passing owner task.
+  [HIGH/STACK_OVERFLOW_RISK] Stack headroom (diagLow): Only 78 free words remain out of 384. Increase task stack to at least 512 words or move large local buffers off the stack.
 
-Low Stack Tasks: 1 | Kernel Alerts: 8
+Low Stack Tasks: 1
+Kernel Alerts: 8
 ```
 
 ### 2. Apply the Fix (Human or AI Agent via `TraceScope --mcp`)
@@ -32,18 +35,20 @@ Low Stack Tasks: 1 | Kernel Alerts: 8
 - Switch to priority-inheriting mutex (`xSemaphoreCreateMutex`)
 - Increase `diagLow` stack from `384` → `512` words & increase queue depth
 
-### 3. Verify & Diff Before vs. After
+### 3. Verify Before vs. After (and Inspect Trade-Offs Honestly)
 ```powershell
 TraceScope --diagnose after-fixed.SVDat
 TraceScope --diff-baseline before-buggy.SVDat --diff-current after-fixed.SVDat --diff-dir ./diff-proof
 ```
 | Metric | Before (`before-buggy.SVDat`) | After (`after-fixed.SVDat`) | Result |
 |---|---:|---:|---|
-| Verdict | **FAIL** | **REVIEW** (0 failures) | Fixed |
+| Verdict | **FAIL** | **REVIEW** (0 failures) | Deadlocks & inversions eliminated |
 | Circular Wait / Deadlocks | **2** (`50 ms` timeout stalls) | **0** | Fixed |
 | Priority Inversions | **1** (`30.74 ms` stall on `diagHigh`) | **0** | Fixed |
 | Low-Stack Tasks | **1** (`diagLow`: `78/384` free words) | **0** | Fixed |
 | Kernel Alerts | **8** | **0** | Fixed |
+
+> **What `--diff` also catches honestly:** Unblocking the deadlock lets `diagHigh` (`624 → 969 µs` mean) and `stats` (`958 → 1,514 µs` mean) execute more work per cycle, so `--diff-baseline before-buggy.SVDat --diff-current after-fixed.SVDat` intentionally reports **7 timing regressions** alongside the 0 kernel failures — showing you both the bugs you fixed *and* the secondary CPU cost introduced by the fix. For a clean pass/fail CI regression gate example (`exit 0` vs `exit 2`), see **Demo 3** below.
 
 ---
 
@@ -75,7 +80,7 @@ TraceScope --probe-test COM3 --baud 115200 --auto-yes --json
 
 ---
 
-## Demo 3: Dual-Core Profiling (`ESP32-S3`) & Automated CI Performance Regression Gating
+## Demo 3: Dual-Core Profiling (`ESP32-S3`) & Clean Pass/Fail CI Regression Gate
 
 **Hardware:** Dual-Core ESP32-S3 (`esp32s3-dualcore.SVDat`, 38,560 events across Core 0 + Core 1) + CI Policy Gate (`examples/performance/`)
 
@@ -83,9 +88,9 @@ TraceScope --probe-test COM3 --baud 115200 --auto-yes --json
 ```powershell
 TraceScope --diagnose esp32s3-dualcore.SVDat
 ```
-**Actual Output:** Pinpoints `SensorCore0` (`1,782 µs` self-execution spike), `WorkerCore1` (`1,490 µs` ready delay), `TelemetryCore1` (`1,398 µs` spike), and `FROM_CPU_INTR0`/`FROM_CPU_INTR1` cross-core interrupts — ready for profiling **FirmwareMine Canvas** LVGL dashboards on **Tier 1 `ESP32-S3 CrowPanel`** (`CV03`).
+Reports `Multicore relative clocks. Align only with a shared timebase.` honestly instead of fabricating alignment, and pinpoints `SensorCore0` (`1,782 µs` spike), `WorkerCore1` (`1,490 µs` ready delay), `TelemetryCore1` (`1,398 µs` spike), and `FROM_CPU_INTR0`/`FROM_CPU_INTR1` cross-core interrupts.
 
-### 2. Gate Every Pull Request in GitHub Actions (Linux x64 CLI)
+### 2. Clean Pass (`exit 0`) vs. Fail (`exit 2`) CI Regression Gate
 ```bash
 # Baseline passes (exit 0)
 ./TraceScope baseline.csv --baseline baseline.csv --policy policy.json --report-dir ./out-base
