@@ -36,7 +36,7 @@ Every host-to-target and target-to-host packet uses the same framed binary layou
 | `0x14` | Host → Target | `CmdOsException` | `N=0` — trigger OS exception dump |
 | `0x15` / `0x16` | H→T / T→H | `CmdSetEpoch` / `CmdRepEpoch` | `4 B` big-endian UTC Unix seconds |
 | `0x20` / `0x21..0x27` | H→T / T→H | `CmdReqTasks` / `CmdRepTask*` | Task snapshots (32/16-bit Flash/RAM/NoName, `0x27` = NoTask) |
-| `0x30` / `0x31..0x37` | H→T / T→H | `CmdReqQueues` / `CmdRepQueue*` | Queue snapshots (`0x37` = NoQueue) |
+| `0x30` / `0x31..0x37` | H→T / T→H | `CmdReqQueues` / `CmdRepQueue*` | Queue snapshots (`0x31` 32-bit Flash-named = `15 B`: `u8 Id`, `u32 NameAddr`, `u16 Capacity`, `u16 Used`, `u16 ElemSize`, `u32 Handle`; `0x32` 16-bit Flash-named = `11 B`; `0x37` = NoQueue) |
 | `0x40` / `0x41..0x47` | H→T / T→H | `CmdReqSemaphores` / `CmdRepSem*` | Semaphore snapshots (`0x47` = NoSem) |
 | `0x50` / `0x51..0x57` | H→T / T→H | `CmdReqEventFlags` / `CmdRepFlag*` | Event flag snapshots (`0x57` = NoFlag) |
 | `0x60` / `0x61..0x63` | H→T / T→H | `CmdReqHeap` / `CmdRepHeap*` | Heap snapshots (`0x63` = NoHeap) |
@@ -58,6 +58,7 @@ Every host-to-target and target-to-host packet uses the same framed binary layou
 | **V3** | `CmdRunTest` (`0x91`, `testId=7` / `0x0007`) | `F8 8F 91 02 00 07 9A FF` |
 | **V4** | `CmdTestAnswer` (`0x99`, `PASS=1`) | `F8 8F 99 01 01 9B FF` |
 | **V5** | `CmdRepKernel` (`0x11`, `Tasks/s=660`, `Ticks/s=1000`, big-endian) | `F8 8F 11 04 02 94 03 E8 96 FF` |
+| **V6** | `CmdRepQueue32Flash` (`0x31`, `N=15`, `Id=1`, `Name=0x0800A120`, `Cap=8`, `Used=2`, `Elem=4`, `Handle=0x20000D70`) | `F8 8F 31 0F 01 08 00 A1 20 00 08 00 02 00 04 20 00 0D 70 B5 FF` |
 
 > Checksum formula check for **V2**: `(0x15 + 0x04 + 0x65 + 0x53 + 0xF1 + 0x00) & 0xFF = 0x1C2 & 0xFF = 0xC2`.
 
@@ -65,7 +66,7 @@ Every host-to-target and target-to-host packet uses the same framed binary layou
 
 ## 4. `PROBE_TRACE` Build Identity (`SYSDESC`) Provenance Convention (`TS09`)
 
-When using `PROBE_TRACE` (`PROBE_vTraceInit`), set `ps8BuildId` and `ps8BoardName` in `PROBE_strTraceConfigType`. `PROBE_TRACE` automatically emits:
+When using `PROBE_TRACE` (`PROBE_vTraceInit`), set `ps8BuildId` and `ps8BoardName` in `PROBE_strTraceConfigType` — or pass `-DPROBE_TRACE_BUILD_ID="\"<git-sha>\""` and `-DPROBE_TRACE_BOARD_NAME="\"<board>\""` at compile time (`PROBE_TRACE.c` falls back to those `PROBE_TRACE_CFG.h` macros whenever the struct fields are `STD_NULL`). `PROBE_TRACE` automatically emits:
 
 ```text
 V=PROBE_TRACE-1.1.0,B=<build_id>,M=<board_name>
