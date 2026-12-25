@@ -57,7 +57,7 @@ Every host-to-target and target-to-host packet uses the same framed binary layou
 | **V2** | `CmdSetEpoch` (`0x15`, `epoch=1700000000` / `0x6553F100`) | `F8 8F 15 04 65 53 F1 00 C2 FF` |
 | **V3** | `CmdRunTest` (`0x91`, `testId=7` / `0x0007`) | `F8 8F 91 02 00 07 9A FF` |
 | **V4** | `CmdTestAnswer` (`0x99`, `PASS=1`) | `F8 8F 99 01 01 9B FF` |
-| **V5** | `CmdRepKernel` (`0x11`, `Tasks/s=660`, `Ticks/s=1000`) | `F8 8F 11 04 94 02 E8 03 96 FF` |
+| **V5** | `CmdRepKernel` (`0x11`, `Tasks/s=660`, `Ticks/s=1000`, big-endian) | `F8 8F 11 04 02 94 03 E8 96 FF` |
 
 > Checksum formula check for **V2**: `(0x15 + 0x04 + 0x65 + 0x53 + 0xF1 + 0x00) & 0xFF = 0x1C2 & 0xFF = 0xC2`.
 
