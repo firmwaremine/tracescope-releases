@@ -98,3 +98,12 @@ Reports `Multicore relative clocks. Align only with a shared timebase.` honestly
 ./TraceScope regression.csv --baseline baseline.csv --policy policy.json --report-dir ./out-reg
 ```
 Generates self-contained `performance.html`, `performance.pdf`, `performance.json`, and `performance.md` ready to post directly as a GitHub PR comment.
+
+### 3. Build Identity Provenance Gate Proof (`--strict-provenance` Exit `0` on Real Silicon — Showcase 17)
+```bash
+# Live NUCLEO-F303RE capture recorded with FirmwareMine PROBE_TRACE (-DPROBE_TRACE_BUILD_ID="\"fm-f303re-v1.1.0\"" -DPROBE_TRACE_BOARD_NAME="\"NUCLEO-F303RE\"")
+./TraceScope --diff-baseline demo/showcases/17-stm32f303re-fm-probe-bench/f303_64mhz_fm_probe_trace.SVDat \
+             --diff-current  demo/showcases/17-stm32f303re-fm-probe-bench/f303_64mhz_fm_probe_trace.SVDat \
+             --diff-dir ./out-prov --strict-provenance --fail-on-regression
+```
+Decodes `V=PROBE_TRACE-1.1.0,B=fm-f303re-v1.1.0,M=NUCLEO-F303RE` (`HasBuildIdentity: true`, `24,192 events`, `0 overflows`, `0 warnings`) directly from the live STM32F303RE recording and passes `--strict-provenance` with **exit code `0`** (`CLEAN DIFF · 0 regressions`).
