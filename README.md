@@ -21,7 +21,7 @@
 | Host OS | Artifact | Capabilities |
 |---|---|---|
 | **Windows 10/11 (x64)** | `TraceScope-1.1.0-win-x64-Setup.msi` or `portable.zip` | Full Desktop Studio + live USB probe capture (J-Link, ST-Link, CMSIS-DAP, TI ICDI, OpenOCD/GDB, UART, Field Probe) + CLI & `--mcp` |
-| **Linux (x64)** | `TraceScope-1.1.0-linux-x64-cli.tar.gz` | Headless CLI/CI offline trace analysis, diff, trend, policy gating, `--strict-provenance`, and `--mcp` *(Linux GUI & USB capture planned)* |
+| **Linux (x64)** | `TraceScope-1.1.0-linux-x64-cli.tar.gz` | Headless CLI/CI offline trace analysis, diff, trend, policy gating, and `--mcp` *(Linux GUI & USB capture planned; `--strict-provenance` ships in 1.1.1)* |
 | **macOS** | Out of scope for v1.1 | Planned for evaluation in a future release |
 
 ---
@@ -36,7 +36,7 @@ FirmwareMine uses a clear **two-part licence model**:
 |---|---|---|
 | **Community / Evaluation** | **Free** *(no login required)* | Full Windows Desktop Studio, local CLI & `--mcp`, Field/HIL Probe lab mode, offline reports. |
 | **Pro / Individual** | **$29 / month** | Priority support, commercial desktop & local AI workflows, FirmwareMine Canvas Pro bundle discount. |
-| **Team CI Gate** | **$49 / seat / month** | Commercial CI/CD regression gating (`--report-dir`, `--diff`, `--trend`, `--strict-provenance`, GitHub Action), team onboarding & priority support. |
+| **Team CI Gate** | **$49 / seat / month** | Commercial CI/CD regression gating (`--report-dir`, `--diff-baseline`/`--diff-current`, `--diff-dir`, `--trend`, GitHub Action), team onboarding & priority support. |
 | **Commercial `PROBE_TRACE` Firmware Licence** | **From $2,500 / product** *(one-time or site licence)* | Commercial non-GPLv3 right to ship clean-room MISRA-C:2012 `PROBE_TRACE` in proprietary/regulated firmware (zero SEGGER code). Protocol & conformance spec: [FIELD-PROBE-PROTOCOL.md](FIELD-PROBE-PROTOCOL.md). |
 
 To request a Team CI pilot, commercial order form, or `PROBE_TRACE` firmware licence, contact **`contact@firmwaremine.com`** · https://firmwaremine.com.
